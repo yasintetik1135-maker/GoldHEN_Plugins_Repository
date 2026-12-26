@@ -1,7 +1,7 @@
 .RECIPEPREFIX := >
 
 TITLE := TurboScale
-VERSION := 0.22
+VERSION := 0.23
 TITLE_ID := TURB00001
 CONTENT_ID := IV0000-TURB00001_00-TURBOSCALE000001
 
@@ -49,11 +49,19 @@ sce_sys/icon0.png:
 >mkdir -p sce_sys
 >python3 ../tools/make_icon.py $@
 
+sce_module/libc.prx:
+>mkdir -p sce_module
+>if [ -f "$(TOOLCHAIN)/bin/data/modules/libc.prx" ]; then cp "$(TOOLCHAIN)/bin/data/modules/libc.prx" $@; elif [ -f "$(TOOLCHAIN)/src/modules/libc.prx" ]; then cp "$(TOOLCHAIN)/src/modules/libc.prx" $@; else echo "libc.prx bulunamadi"; exit 1; fi
+
+sce_module/libSceFios2.prx:
+>mkdir -p sce_module
+>if [ -f "$(TOOLCHAIN)/bin/data/modules/libSceFios2.prx" ]; then cp "$(TOOLCHAIN)/bin/data/modules/libSceFios2.prx" $@; elif [ -f "$(TOOLCHAIN)/src/modules/libSceFios2.prx" ]; then cp "$(TOOLCHAIN)/src/modules/libSceFios2.prx" $@; else echo "libSceFios2.prx bulunamadi"; exit 1; fi
+
 sce_sys/about/right.sprx:
 >mkdir -p sce_sys/about
 >cp $(TOOLCHAIN)/samples/piglet/sce_sys/about/right.sprx $@
 
-pkg.gp4: eboot.bin sce_sys/param.sfo sce_sys/icon0.png sce_sys/about/right.sprx
+pkg.gp4: eboot.bin sce_sys/param.sfo sce_sys/icon0.png sce_sys/about/right.sprx sce_module/libc.prx sce_module/libSceFios2.prx
 >$(TOOLCHAIN)/bin/linux/create-gp4 -out $@ --content-id=$(CONTENT_ID) --files "$^"
 
 $(CONTENT_ID).pkg: pkg.gp4
