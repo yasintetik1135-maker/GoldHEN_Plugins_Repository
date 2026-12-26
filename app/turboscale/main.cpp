@@ -8,6 +8,8 @@
 
 std::stringstream debugLogStream;
 static int selectedProfile = 1;
+static int activeProfile = 1;
+static int profileCursor = 1;
 static int selectedMenu = 0;
 static int activePage = 0;
 static int profileCursor = 1;
