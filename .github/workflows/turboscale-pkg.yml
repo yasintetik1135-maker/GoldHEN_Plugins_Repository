@@ -10,49 +10,23 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang lld make curl tar libicu-dev cmake
+          sudo apt-get install -y llvm lld make curl tar libicu-dev
 
-      - name: Download OpenOrbis
+      - name: Set up OpenOrbis
         run: |
-          curl -fL https://github.com/illusion0001/OpenOrbis-PS4-Toolchain/releases/latest/download/toolchain.tar.gz -o /tmp/toolchain.tar.gz
-          mkdir -p "$GITHUB_WORKSPACE/OpenOrbis"
-          tar -xzf /tmp/toolchain.tar.gz -C "$GITHUB_WORKSPACE/OpenOrbis"
-
-      - name: Locate toolchain
-        run: |
-          TOOL=$(find "$GITHUB_WORKSPACE/OpenOrbis" -name create-fself -type f | head -n 1)
-          test -n "$TOOL"
-          echo "OO_PS4_TOOLCHAIN=$(dirname "$(dirname "$(dirname "$TOOL")")")" >> "$GITHUB_ENV"
-
-      - name: Checkout SDL-PS4
-        uses: actions/checkout@v4
-        with:
-          repository: bucanero/SDL-PS4
-          ref: ps4
-          path: SDL-PS4
-
-      - name: Patch SDL-PS4 CMake compatibility
-        working-directory: SDL-PS4
-        run: |
-          sed -i '1s/VERSION 3.0/VERSION 3.5/' cmake/openorbis.cmake
-          head -n 1 cmake/openorbis.cmake
-
-      - name: Build PS4 SDL2
-        working-directory: SDL-PS4
-        run: |
-          mkdir orbis
-          cd orbis
-          cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_C_FLAGS=-std=gnu99 --toolchain ../cmake/openorbis.cmake ..
-          make -j2
-          cp libSDL2.a "$OO_PS4_TOOLCHAIN/lib/"
+          mkdir -p OpenOrbis
+          curl -fsSL https://github.com/illusion0001/OpenOrbis-PS4-Toolchain/releases/latest/download/toolchain.tar.gz | tar -xz -C .
+          test -x "$GITHUB_WORKSPACE/OpenOrbis/PS4Toolchain/bin/linux/create-fself"
+          echo "OO_PS4_TOOLCHAIN=$GITHUB_WORKSPACE/OpenOrbis/PS4Toolchain" >> "$GITHUB_ENV"
 
       - name: Install OpenSSL 1.1 for PkgTool
         run: |
