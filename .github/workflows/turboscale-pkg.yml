@@ -32,6 +32,15 @@ jobs:
           test -n "$TOOL"
           echo "OO_PS4_TOOLCHAIN=$(dirname "$(dirname "$(dirname "$TOOL")")")" >> "$GITHUB_ENV"
 
+      - name: Install OpenSSL 1.1 for PkgTool
+        run: |
+          set -e
+          DEB="$RUNNER_TEMP/libssl1.1.deb"
+          curl -fL --retry 3 -o "$DEB" "https://archive.ubuntu.com/ubuntu/pool/main/o/openssl/libssl1.1_1.1.1f-1ubuntu2_amd64.deb"
+          echo "09ee28588a1fb5613ddc6c26a992d5a76931b3cf22c022930da413a5e580599e  $DEB" | sha256sum -c -
+          dpkg-deb -x "$DEB" "$RUNNER_TEMP/libssl11"
+          echo "LD_LIBRARY_PATH=$RUNNER_TEMP/libssl11/usr/lib/x86_64-linux-gnu" >> "$GITHUB_ENV"
+
       - name: Build TurboScale PKG
         working-directory: app
         env:
