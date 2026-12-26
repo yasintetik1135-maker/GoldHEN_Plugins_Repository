@@ -9,6 +9,8 @@
 std::stringstream debugLogStream;
 static int selectedProfile = 1;
 static int selectedMenu = 0;
+static int activePage = 0;
+static int profileCursor = 1;
 static bool padConnected = false;
 static const char* profileNames[3] = {"PERFORMANCE", "BALANCED", "QUALITY"};
 
@@ -50,118 +52,118 @@ static void txt(Scene2D* s,int x,int y,const char* t,int scale,Color c){
     }
 }
 
+
 static void draw(Scene2D* s){
-    Color bg={7,11,20}, panel={16,24,39}, panel2={22,34,53};
-    Color cyan={0,220,220}, white={235,244,255};
-    Color muted={115,140,165}, green={50,220,145};
-    Color dark={9,17,28}, selected={15,57,69};
+    Color bg={8,12,21}, panel={19,27,42}, cyan={0,220,220};
+    Color white={235,242,250}, muted={120,140,160};
+    Color green={130,220,130}, focus={24,70,83};
 
     rect(s,0,0,1920,1080,bg);
-    rect(s,0,0,1920,7,cyan);
+    rect(s,0,0,1920,6,cyan);
 
-    // HEADER
-    rect(s,45,35,1830,105,panel);
-    txt(s,85,60,"TURBOSCALE",5,white);
-    txt(s,600,83,"PS4 PERFORMANCE CENTER",2,cyan);
-    txt(s,1510,83,padConnected?"PAD CONNECTED":"PAD DISCONNECTED",2,
+    rect(s,40,30,1840,115,panel);
+    txt(s,80,55,"TURBOSCALE",5,white);
+    txt(s,560,85,"PERFORMANCE CONTROL",2,cyan);
+    txt(s,1580,85,padConnected?"PAD CONNECTED":"PAD OFFLINE",1,
         padConnected?green:muted);
 
-    // SIDEBAR
-    rect(s,45,165,330,850,panel);
-    txt(s,85,205,"NAVIGATION",2,muted);
+    rect(s,40,170,430,820,panel);
+    txt(s,80,210,"LIBRARY",3,cyan);
 
-    const char* menu[4]={"DASHBOARD","PROFILES","MONITOR","FRAME TOOLS"};
-    for(int i=0;i<4;i++){
-        int y=255+i*105;
+    const char* items[6]={
+        "DASHBOARD","PROFILES","UPSCALING",
+        "FRAME GEN","BENCHMARK","DEBUG"
+    };
+
+    for(int i=0;i<6;i++){
+        int y=270+i*100;
         if(selectedMenu==i){
-            rect(s,65,y-15,290,75,selected);
-            rect(s,65,y-15,5,75,cyan);
+            rect(s,60,y-18,385,76,focus);
+            rect(s,60,y-18,6,76,cyan);
         }
-        txt(s,95,y+10,menu[i],2,selectedMenu==i?cyan:white);
+        txt(s,95,y+5,items[i],2,selectedMenu==i?cyan:white);
     }
 
-    txt(s,85,920,"DPAD TO NAVIGATE",1,muted);
-    txt(s,85,950,"CIRCLE TO HOME",1,muted);
+    txt(s,80,900,"DPAD NAVIGATE",1,muted);
+    txt(s,80,930,"X OPEN OR APPLY",1,muted);
+    txt(s,80,960,"O BACK",1,muted);
 
-    // MAIN CONTENT
-    rect(s,405,165,1470,850,dark);
+    rect(s,495,170,1385,820,{12,19,31});
 
-    if(selectedMenu==0){
-        txt(s,455,205,"PERFORMANCE OVERVIEW",3,white);
-        txt(s,455,255,"LIVE CONSOLE STATUS",2,muted);
+    const char* tabs[6]={
+        "OVERVIEW","PROFILES","UPSCALE",
+        "FRAME GEN","BENCHMARK","DEBUG"
+    };
 
-        rect(s,455,315,1370,220,panel);
-        txt(s,500,355,"FPS MONITOR",3,cyan);
-        txt(s,500,430,"WAITING FOR GAME DATA",3,white);
-        txt(s,500,485,"GAME TELEMETRY NOT CONNECTED",2,muted);
-        rect(s,1450,365,300,90,selected);
-        txt(s,1510,395,"READY",3,green);
-
-        rect(s,455,575,420,350,panel);
-        rect(s,900,575,420,350,panel);
-        rect(s,1345,575,480,350,panel);
-
-        txt(s,495,620,"ACTIVE PROFILE",2,cyan);
-        txt(s,495,700,profileNames[selectedProfile],3,white);
-        txt(s,495,770,"DISPLAY PRESET",2,muted);
-
-        txt(s,940,620,"TEMPERATURE",2,cyan);
-        txt(s,940,700,"NOT AVAILABLE",2,white);
-        txt(s,940,770,"SENSOR NOT CONNECTED",1,muted);
-
-        txt(s,1385,620,"FRAME TIME",2,cyan);
-        txt(s,1385,700,"NO GAME DATA",2,white);
-        txt(s,1385,770,"WAITING FOR TELEMETRY",1,muted);
+    for(int i=0;i<6;i++){
+        int x=520+i*220;
+        txt(s,x,215,tabs[i],1,activePage==i?cyan:muted);
+        if(activePage==i) rect(s,x,245,175,4,cyan);
     }
-    else if(selectedMenu==1){
-        txt(s,455,205,"GAME PROFILES",3,white);
-        txt(s,455,255,"SELECT A DISPLAY PRESET",2,muted);
+
+    if(activePage==0){
+        txt(s,545,300,"PERFORMANCE OVERVIEW",3,white);
+        rect(s,535,345,1300,205,panel);
+        txt(s,580,390,"FPS MONITOR",3,cyan);
+        txt(s,580,460,"WAITING FOR GAME DATA",3,white);
+        txt(s,580,510,"GAME DATA NOT CONNECTED",1,muted);
+
+        rect(s,535,585,405,300,panel);
+        rect(s,960,585,405,300,panel);
+        rect(s,1385,585,450,300,panel);
+
+        txt(s,575,630,"ACTIVE PROFILE",2,cyan);
+        txt(s,575,700,profileNames[activeProfile],2,white);
+        txt(s,1000,630,"TEMPERATURE",2,cyan);
+        txt(s,1000,700,"NOT AVAILABLE",2,white);
+        txt(s,1425,630,"FRAME TIME",2,cyan);
+        txt(s,1425,700,"NO GAME DATA",2,white);
+    }
+    else if(activePage==1){
+        txt(s,545,300,"GAME PROFILES",3,white);
+        txt(s,545,345,"CHOOSE A PRESET",1,muted);
 
         const char* names[3]={"PERFORMANCE","BALANCED","QUALITY"};
-        const char* desc[3]={"LOW LATENCY","EVERYDAY USE","VISUAL QUALITY"};
-        for(int i=0;i<3;i++){
-            int x=455+i*455;
-            Color c=selectedProfile==i?selected:panel;
-            rect(s,x,340,410,430,c);
-            if(selectedProfile==i) rect(s,x,340,410,6,cyan);
-            txt(s,x+35,395,names[i],2,selectedProfile==i?cyan:white);
-            txt(s,x+35,485,desc[i],2,muted);
-            if(selectedProfile==i) txt(s,x+35,680,"SELECTED",2,green);
-        }
-        txt(s,455,850,"LEFT RIGHT TO CHANGE PROFILE",2,cyan);
-        txt(s,455,900,"PRESETS ARE DISPLAY ONLY IN THIS BUILD",1,muted);
-    }
-    else if(selectedMenu==2){
-        txt(s,455,205,"SYSTEM MONITOR",3,white);
-        txt(s,455,255,"HARDWARE TELEMETRY",2,muted);
+        const char* desc[3]={"LOW LATENCY","BALANCED PRESET","VISUAL PRESET"};
 
-        const char* labels[3]={"FPS","FRAME TIME","TEMPERATURE"};
         for(int i=0;i<3;i++){
-            int y=330+i*190;
-            rect(s,455,y,1370,145,panel);
-            txt(s,500,y+35,labels[i],2,cyan);
-            txt(s,1100,y+45,"NOT AVAILABLE",2,white);
+            int y=405+i*145;
+            rect(s,545,y,1260,115,profileCursor==i?focus:panel);
+            if(profileCursor==i) rect(s,545,y,6,115,cyan);
+            txt(s,590,y+30,names[i],2,profileCursor==i?cyan:white);
+            txt(s,590,y+75,desc[i],1,muted);
+            if(activeProfile==i) txt(s,1500,y+45,"ACTIVE",2,green);
+            else if(profileCursor==i) txt(s,1500,y+45,"PRESS X",1,white);
         }
-        txt(s,455,950,"GAME PROCESS DATA IS NOT CONNECTED",1,muted);
+        txt(s,545,900,"UP DOWN CHOOSE  X APPLY  O BACK",1,cyan);
     }
     else{
-        txt(s,455,205,"FRAME TOOLS",3,white);
-        txt(s,455,255,"EXPERIMENTAL FEATURES",2,muted);
+        const char* titles[6]={
+            "DASHBOARD","PROFILES","UPSCALING",
+            "FRAME GENERATION","BENCHMARK","DEBUG"
+        };
+        txt(s,545,300,titles[activePage],3,white);
+        rect(s,545,365,1260,300,panel);
 
-        rect(s,455,330,650,260,panel);
-        rect(s,1150,330,675,260,panel);
-        txt(s,500,385,"UPSCALING",3,cyan);
-        txt(s,500,475,"NOT IMPLEMENTED",2,white);
-        txt(s,1195,385,"FRAME GENERATION",2,cyan);
-        txt(s,1195,475,"NOT IMPLEMENTED",2,white);
-
-        txt(s,455,700,"NO GRAPHICS HOOK IS ACTIVE",2,muted);
-        txt(s,455,755,"THESE FEATURES ARE NOT ENABLED",2,muted);
+        if(activePage==2){
+            txt(s,590,420,"UPSCALING MODULE",2,cyan);
+            txt(s,590,500,"GRAPHICS HOOK NOT INSTALLED",2,white);
+        }else if(activePage==3){
+            txt(s,590,420,"FRAME GENERATION",2,cyan);
+            txt(s,590,500,"GAME SPECIFIC DATA REQUIRED",2,white);
+        }else if(activePage==4){
+            txt(s,590,420,"PERFORMANCE BENCHMARK",2,cyan);
+            txt(s,590,500,"GAME TELEMETRY UNAVAILABLE",2,white);
+        }else{
+            txt(s,590,420,"DEBUG INFORMATION",2,cyan);
+            txt(s,590,500,padConnected?"CONTROLLER CONNECTED":"CONTROLLER DISCONNECTED",2,white);
+        }
+        txt(s,545,900,"O RETURN TO DASHBOARD",1,cyan);
     }
 
-    rect(s,405,985,1470,3,cyan);
-    txt(s,430,1005,"TURBOSCALE",1,muted);
-    txt(s,1550,1005,"BUILD 0.24",1,muted);
+    rect(s,495,975,1385,3,cyan);
+    txt(s,520,1000,"X SELECT  O BACK  DPAD NAVIGATE",1,muted);
+    txt(s,1660,1000,"BUILD 0.25",1,muted);
 }
 
 int main()
@@ -193,18 +195,26 @@ int main()
             if (scePadReadState(pad, &state) == 0 && state.connected) {
                 padConnected = true;
                 uint32_t pressed = state.buttons & ~previousButtons;
-                if (pressed & ORBIS_PAD_BUTTON_UP)
-                    selectedMenu = (selectedMenu + 3) % 4;
-                if (pressed & ORBIS_PAD_BUTTON_DOWN)
-                    selectedMenu = (selectedMenu + 1) % 4;
-                if (selectedMenu == 1) {
-                    if (pressed & ORBIS_PAD_BUTTON_LEFT)
-                        selectedProfile = (selectedProfile + 2) % 3;
-                    if (pressed & ORBIS_PAD_BUTTON_RIGHT)
-                        selectedProfile = (selectedProfile + 1) % 3;
+
+                if (activePage == 1) {
+                    if (pressed & ORBIS_PAD_BUTTON_UP)
+                        profileCursor = (profileCursor + 2) % 3;
+                    if (pressed & ORBIS_PAD_BUTTON_DOWN)
+                        profileCursor = (profileCursor + 1) % 3;
+                    if (pressed & ORBIS_PAD_BUTTON_CROSS)
+                        activeProfile = profileCursor;
+                } else {
+                    if (pressed & ORBIS_PAD_BUTTON_UP)
+                        selectedMenu = (selectedMenu + 5) % 6;
+                    if (pressed & ORBIS_PAD_BUTTON_DOWN)
+                        selectedMenu = (selectedMenu + 1) % 6;
+                    if (pressed & ORBIS_PAD_BUTTON_CROSS)
+                        activePage = selectedMenu;
                 }
+
                 if (pressed & ORBIS_PAD_BUTTON_CIRCLE)
-                    selectedMenu = 0;
+                    activePage = 0;
+
                 previousButtons = state.buttons;
             } else {
                 padConnected = false;
