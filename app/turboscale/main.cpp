@@ -12,7 +12,7 @@ static int activeProfile = 1;
 static int profileCursor = 1;
 static int selectedMenu = 0;
 static int activePage = 0;
-static int profileCursor = 1;
+
 static bool padConnected = false;
 static const char* profileNames[3] = {"PERFORMANCE", "BALANCED", "QUALITY"};
 
