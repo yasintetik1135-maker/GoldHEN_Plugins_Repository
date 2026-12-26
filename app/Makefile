@@ -8,8 +8,8 @@ CONTENT_ID := IV0000-TSC000001_00-TURBOSCALE000001
 TOOLCHAIN := $(OO_PS4_TOOLCHAIN)
 PROJDIR := turboscale
 INTDIR := $(PROJDIR)/x64/Release
-CC := $(TOOLCHAIN)/bin/linux/clang++
-LD := $(TOOLCHAIN)/bin/linux/ld.lld
+CC := clang++
+LD := ld.lld
 PKGTOOL := $(TOOLCHAIN)/bin/linux/PkgTool.Core
 
 CXXFLAGS := --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -O2 -c -isysroot $(TOOLCHAIN) -isystem $(TOOLCHAIN)/include -isystem $(TOOLCHAIN)/include/c++/v1
