@@ -30,7 +30,7 @@ jobs:
         run: |
           TOOL=$(find "$GITHUB_WORKSPACE/OpenOrbis" -name create-fself -type f | head -n 1)
           test -n "$TOOL"
-          echo "OO_PS4_TOOLCHAIN=$(dirname "$(dirname "$TOOL")")" >> "$GITHUB_ENV"
+          echo "OO_PS4_TOOLCHAIN=$(dirname "$(dirname "$(dirname "$TOOL")")")" >> "$GITHUB_ENV"
 
       - name: Build EBOOT
         working-directory: app
