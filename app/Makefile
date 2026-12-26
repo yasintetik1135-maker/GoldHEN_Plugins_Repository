@@ -24,8 +24,11 @@ $(INTDIR):
 $(INTDIR)/main.o: $(PROJDIR)/main.cpp | $(INTDIR)
 >$(CC) $(CXXFLAGS) -o $@ $<
 
-eboot.bin: $(INTDIR)/main.o $(INTDIR)/graphics.o $(INTDIR)/graphics.o
->$(LD) $< -o $(INTDIR)/main.elf $(LDFLAGS)
+$(INTDIR)/graphics.o: $(TOOLCHAIN)/samples/_common/graphics.cpp | $(INTDIR)
+>$(CC) $(CXXFLAGS) -o $@ $<
+
+eboot.bin: $(INTDIR)/main.o $(INTDIR)/graphics.o
+>$(LD) $^ -o $(INTDIR)/main.elf $(LDFLAGS)
 >$(TOOLCHAIN)/bin/linux/create-fself -in=$(INTDIR)/main.elf -out=$(INTDIR)/main.oelf --eboot eboot.bin --paid 0x3800000000000011
 
 sce_sys/param.sfo: Makefile
