@@ -39,6 +39,12 @@ jobs:
           ref: ps4
           path: SDL-PS4
 
+      - name: Patch SDL-PS4 CMake compatibility
+        working-directory: SDL-PS4
+        run: |
+          sed -i '1s/VERSION 3.0/VERSION 3.5/' cmake/openorbis.cmake
+          head -n 1 cmake/openorbis.cmake
+
       - name: Build PS4 SDL2
         working-directory: SDL-PS4
         run: |
