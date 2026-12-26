@@ -32,6 +32,14 @@ jobs:
           test -n "$TOOL"
           echo "OO_PS4_TOOLCHAIN=$(dirname "$(dirname "$(dirname "$TOOL")")")" >> "$GITHUB_ENV"
 
+      - name: Prepare OpenOrbis compiler paths
+        run: |
+          set -e
+          for tool in clang clang++ ld.lld llvm-ar llvm-ranlib llvm-strip; do
+            test -x "$OO_PS4_TOOLCHAIN/bin/linux/$tool"
+            ln -sf "$OO_PS4_TOOLCHAIN/bin/linux/$tool" "$OO_PS4_TOOLCHAIN/bin/$tool"
+          done
+
       - name: Checkout SDL-PS4
         uses: actions/checkout@v4
         with:
