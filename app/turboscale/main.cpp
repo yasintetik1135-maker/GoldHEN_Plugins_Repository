@@ -6,8 +6,6 @@
 
 std::stringstream debugLogStream;
 
-Scene2D::~Scene2D() {}
-
 static const unsigned char font[36][5] = {
 {0x7e,0x11,0x11,0x11,0x7e},{0x7f,0x49,0x49,0x49,0x36},
 {0x3e,0x41,0x41,0x41,0x22},{0x7f,0x41,0x41,0x22,0x1c},
@@ -71,20 +69,26 @@ static void draw(Scene2D* s){
     rect(s,70,970,1780,3,cyan);
     txt(s,85,1000,"TURBOSCALE 0.21",2,muted);
 }
-int main(){
-    setvbuf(stdout,nullptr,_IONBF,0);
-    Scene2D scene(1920,1080,4);
-    if(!scene.Init(0xC000000,2)){
-        printf("TurboScale: VideoOut init failed\n");
-        for(;;) sceKernelUsleep(1000000);
+int main()
+{
+    setvbuf(stdout, nullptr, _IONBF, 0);
+
+    Scene2D* scene = new Scene2D(1920, 1080, 4);
+
+    if (!scene->Init(0xC000000, 2)) {
+        printf("TurboScale: VideoOut initialization failed\n");
+        for (;;) sceKernelUsleep(1000000);
     }
-    int frame=0;
-    for(;;){
-        scene.SetActiveFrameBuffer(frame%2);
-        draw(&scene);
-        scene.SubmitFlip(frame);
-        scene.FrameWait(frame);
-        frame++;
+
+    int frame = 0;
+
+    for (;;) {
+        scene->SetActiveFrameBuffer(frame % 2);
+        draw(scene);
+        scene->SubmitFlip(frame);
+        scene->FrameWait(frame);
+        ++frame;
     }
+
     return 0;
 }
