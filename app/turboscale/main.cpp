@@ -2,9 +2,14 @@
 #include <sstream>
 #include <cstring>
 #include <orbis/libkernel.h>
+#include <orbis/Pad.h>
+#include <orbis/UserService.h>
 #include "graphics.h"
 
 std::stringstream debugLogStream;
+static int selectedProfile = 1;
+static bool padConnected = false;
+static const char* profileNames[3] = {"PERFORMANCE", "BALANCED", "QUALITY"};
 
 static const unsigned char font[36][5] = {
 {0x7e,0x11,0x11,0x11,0x7e},{0x7f,0x49,0x49,0x49,0x36},
@@ -61,13 +66,13 @@ static void draw(Scene2D* s){
     rect(s,685,535,550,400,panel);
     rect(s,1300,535,550,400,panel);
     txt(s,110,580,"GAME PROFILE",3,cyan);
-    txt(s,110,665,"BALANCED",3,white);
+    txt(s,110,665,profileNames[selectedProfile],3,white);
     txt(s,725,580,"TEMPERATURE",3,cyan);
     txt(s,725,665,"NOT CONNECTED",2,muted);
     txt(s,1340,580,"FRAME TOOLS",3,cyan);
     txt(s,1340,665,"COMING SOON",3,white);
     rect(s,70,970,1780,3,cyan);
-    txt(s,85,1000,"TURBOSCALE 0.21",2,muted);
+    txt(s,85,1000,padConnected?"CONTROLLER CONNECTED":"CONTROLLER NOT CONNECTED",2,muted);
 }
 int main()
 {
@@ -80,9 +85,34 @@ int main()
         for (;;) sceKernelUsleep(1000000);
     }
 
+    int pad = -1, userID = -1;
+    if (scePadInit() == 0) {
+        OrbisUserServiceInitializeParams param = {};
+        param.priority = ORBIS_KERNEL_PRIO_FIFO_LOWEST;
+        if (sceUserServiceInitialize(&param) == 0 &&
+            sceUserServiceGetInitialUser(&userID) == 0)
+            pad = scePadOpen(userID, 0, 0, nullptr);
+    }
+
+    uint32_t previousButtons = 0;
     int frame = 0;
 
     for (;;) {
+        if (pad >= 0) {
+            OrbisPadData state = {};
+            if (scePadReadState(pad, &state) == 0 && state.connected) {
+                padConnected = true;
+                uint32_t pressed = state.buttons & ~previousButtons;
+                if (pressed & ORBIS_PAD_BUTTON_LEFT)
+                    selectedProfile = (selectedProfile + 2) % 3;
+                if (pressed & ORBIS_PAD_BUTTON_RIGHT)
+                    selectedProfile = (selectedProfile + 1) % 3;
+                previousButtons = state.buttons;
+            } else {
+                padConnected = false;
+                previousButtons = 0;
+            }
+        }
         scene->SetActiveFrameBuffer(frame % 2);
         draw(scene);
         scene->SubmitFlip(frame);
