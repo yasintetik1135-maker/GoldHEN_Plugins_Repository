@@ -1,3 +1,5 @@
+.RECIPEPREFIX := >
+
 TITLE := TurboScale
 VERSION := 0.20
 TITLE_ID := TSC000001
@@ -16,14 +18,14 @@ LDFLAGS := -m elf_x86_64 -pie --script $(TOOLCHAIN)/link.x --eh-frame-hdr -L$(TO
 all: eboot.bin
 
 $(INTDIR):
-mkdir -p $(INTDIR)
+>mkdir -p $(INTDIR)
 
 $(INTDIR)/main.o: $(PROJDIR)/main.cpp | $(INTDIR)
-$(CC) $(CXXFLAGS) -o $@ $<
+>$(CC) $(CXXFLAGS) -o $@ $<
 
 eboot.bin: $(INTDIR)/main.o
-$(LD) $< -o $(INTDIR)/main.elf $(LDFLAGS)
-$(TOOLCHAIN)/bin/linux/create-fself -in=$(INTDIR)/main.elf -out=$(INTDIR)/main.oelf --eboot eboot.bin --paid 0x3800000000000011
+>$(LD) $< -o $(INTDIR)/main.elf $(LDFLAGS)
+>$(TOOLCHAIN)/bin/linux/create-fself -in=$(INTDIR)/main.elf -out=$(INTDIR)/main.oelf --eboot eboot.bin --paid 0x3800000000000011
 
 clean:
-rm -rf $(INTDIR) eboot.bin
+>rm -rf $(INTDIR) eboot.bin
