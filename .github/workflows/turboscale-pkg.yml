@@ -1,4 +1,4 @@
-name: TurboScale PS4 Build
+name: TurboScale PS4 PKG
 
 on:
   workflow_dispatch:
@@ -32,6 +32,13 @@ jobs:
           test -n "$TOOL"
           echo "OO_PS4_TOOLCHAIN=$(dirname "$(dirname "$(dirname "$TOOL")")")" >> "$GITHUB_ENV"
 
-      - name: Build EBOOT
+      - name: Build TurboScale PKG
         working-directory: app
         run: make
+
+      - name: Upload PKG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TurboScale-PS4-PKG
+          path: app/*.pkg
+          if-no-files-found: error
