@@ -1,0 +1,37 @@
+name: TurboScale PS4 Build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "app/**"
+      - ".github/workflows/turboscale-pkg.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld make curl tar
+
+      - name: Download OpenOrbis
+        run: |
+          curl -fL https://github.com/illusion0001/OpenOrbis-PS4-Toolchain/releases/latest/download/toolchain.tar.gz -o /tmp/toolchain.tar.gz
+          mkdir -p "$GITHUB_WORKSPACE/OpenOrbis"
+          tar -xzf /tmp/toolchain.tar.gz -C "$GITHUB_WORKSPACE/OpenOrbis"
+
+      - name: Locate toolchain
+        run: |
+          TOOL=$(find "$GITHUB_WORKSPACE/OpenOrbis" -name create-fself -type f | head -n 1)
+          test -n "$TOOL"
+          echo "OO_PS4_TOOLCHAIN=$(dirname "$(dirname "$TOOL")")" >> "$GITHUB_ENV"
+
+      - name: Build EBOOT
+        working-directory: app
+        run: make
