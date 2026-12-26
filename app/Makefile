@@ -8,7 +8,6 @@ CONTENT_ID := IV0000-TSC000001_00-TURBOSCALE000001
 TOOLCHAIN := $(OO_PS4_TOOLCHAIN)
 PROJDIR := turboscale
 INTDIR := $(PROJDIR)/x64/Release
-
 CC := clang++
 LD := ld.lld
 PKGTOOL := $(TOOLCHAIN)/bin/linux/PkgTool.Core
@@ -16,25 +15,21 @@ PKGTOOL := $(TOOLCHAIN)/bin/linux/PkgTool.Core
 CXXFLAGS := --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -O2 -c -isysroot $(TOOLCHAIN) -isystem $(TOOLCHAIN)/include -isystem $(TOOLCHAIN)/include/c++/v1
 LDFLAGS := -m elf_x86_64 -pie --script $(TOOLCHAIN)/link.x --eh-frame-hdr -L$(TOOLCHAIN)/lib -lc -lkernel -lc++ $(TOOLCHAIN)/lib/crt1.o
 
-CXXFILES := $(wildcard $(PROJDIR)/*.cpp)
-OBJS := $(patsubst $(PROJDIR)/%.cpp,$(INTDIR)/%.o,$(CXXFILES))
-LIBMODULES := sce_module/libc.prx sce_module/libSceFios2.prx
-
 .PHONY: all clean
 all: $(CONTENT_ID).pkg
 
 $(INTDIR):
 >mkdir -p $(INTDIR)
 
-$(INTDIR)/%.o: $(PROJDIR)/%.cpp | $(INTDIR)
+$(INTDIR)/main.o: $(PROJDIR)/main.cpp | $(INTDIR)
 >$(CC) $(CXXFLAGS) -o $@ $<
 
-eboot.bin: $(OBJS)
->$(LD) $(OBJS) -o $(INTDIR)/main.elf $(LDFLAGS)
+eboot.bin: $(INTDIR)/main.o
+>$(LD) $< -o $(INTDIR)/main.elf $(LDFLAGS)
 >$(TOOLCHAIN)/bin/linux/create-fself -in=$(INTDIR)/main.elf -out=$(INTDIR)/main.oelf --eboot eboot.bin --paid 0x3800000000000011
 
 sce_sys/param.sfo: Makefile
->mkdir -p sce_sys/about sce_module
+>mkdir -p sce_sys
 >$(PKGTOOL) sfo_new $@
 >$(PKGTOOL) sfo_setentry $@ APP_TYPE --type Integer --maxsize 4 --value 1
 >$(PKGTOOL) sfo_setentry $@ APP_VER --type Utf8 --maxsize 8 --value '$(VERSION)'
@@ -48,25 +43,14 @@ sce_sys/param.sfo: Makefile
 >$(PKGTOOL) sfo_setentry $@ VERSION --type Utf8 --maxsize 8 --value '$(VERSION)'
 
 sce_sys/icon0.png:
->cp $(TOOLCHAIN)/bin/data/icon0.png $@
+>mkdir -p sce_sys
+>python3 ../tools/make_icon.py $@
 
-sce_sys/about/right.sprx:
->mkdir -p sce_sys/about
->cp $(TOOLCHAIN)/bin/data/right.sprx $@
-
-sce_module/libc.prx:
->mkdir -p sce_module
->cp $(TOOLCHAIN)/bin/data/modules/libc.prx $@
-
-sce_module/libSceFios2.prx:
->mkdir -p sce_module
->cp $(TOOLCHAIN)/bin/data/modules/libSceFios2.prx $@
-
-pkg.gp4: eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png $(LIBMODULES)
+pkg.gp4: eboot.bin sce_sys/param.sfo sce_sys/icon0.png
 >$(TOOLCHAIN)/bin/linux/create-gp4 -out $@ --content-id=$(CONTENT_ID) --files "$^"
 
 $(CONTENT_ID).pkg: pkg.gp4
 >$(PKGTOOL) pkg_build $< .
 
 clean:
->rm -rf $(INTDIR) eboot.bin pkg.gp4 $(CONTENT_ID).pkg sce_sys/param.sfo sce_sys/icon0.png sce_sys/about sce_module
+>rm -rf $(INTDIR) eboot.bin pkg.gp4 $(CONTENT_ID).pkg sce_sys/param.sfo sce_sys/icon0.png
