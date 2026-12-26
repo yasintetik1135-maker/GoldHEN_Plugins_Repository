@@ -1,7 +1,12 @@
 #include <cstdio>
+#include <sstream>
 #include <cstring>
 #include <orbis/libkernel.h>
 #include "graphics.h"
+
+std::stringstream debugLogStream;
+
+Scene2D::~Scene2D() {}
 
 static const unsigned char font[36][5] = {
 {0x7e,0x11,0x11,0x11,0x7e},{0x7f,0x49,0x49,0x49,0x36},
