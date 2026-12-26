@@ -44,7 +44,7 @@ jobs:
         run: |
           mkdir orbis
           cd orbis
-          cmake --toolchain ../cmake/openorbis.cmake ..
+          cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 --toolchain ../cmake/openorbis.cmake ..
           make -j2
           cp libSDL2.a "$OO_PS4_TOOLCHAIN/lib/"
 
