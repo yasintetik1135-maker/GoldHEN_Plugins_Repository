@@ -12,8 +12,8 @@ CC := clang++
 LD := ld.lld
 PKGTOOL := $(TOOLCHAIN)/bin/linux/PkgTool.Core
 
-CXXFLAGS := --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -O2 -c -isysroot $(TOOLCHAIN) -isystem $(TOOLCHAIN)/include -isystem $(TOOLCHAIN)/include/c++/v1
-LDFLAGS := -m elf_x86_64 -pie --script $(TOOLCHAIN)/link.x --eh-frame-hdr -L$(TOOLCHAIN)/lib -lc -lkernel -lc++ $(TOOLCHAIN)/lib/crt1.o
+CXXFLAGS := --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -O2 -c -isysroot $(TOOLCHAIN) -isystem $(TOOLCHAIN)/include -isystem $(TOOLCHAIN)/include/c++/v1 -I$(TOOLCHAIN)/samples/_common
+LDFLAGS := -m elf_x86_64 -pie --script $(TOOLCHAIN)/link.x --eh-frame-hdr -L$(TOOLCHAIN)/lib -lc -lkernel -lc++ -lSceVideoOut $(TOOLCHAIN)/lib/crt1.o
 
 .PHONY: all clean
 all: $(CONTENT_ID).pkg
@@ -24,7 +24,7 @@ $(INTDIR):
 $(INTDIR)/main.o: $(PROJDIR)/main.cpp | $(INTDIR)
 >$(CC) $(CXXFLAGS) -o $@ $<
 
-eboot.bin: $(INTDIR)/main.o
+eboot.bin: $(INTDIR)/main.o $(INTDIR)/graphics.o $(INTDIR)/graphics.o
 >$(LD) $< -o $(INTDIR)/main.elf $(LDFLAGS)
 >$(TOOLCHAIN)/bin/linux/create-fself -in=$(INTDIR)/main.elf -out=$(INTDIR)/main.oelf --eboot eboot.bin --paid 0x3800000000000011
 
