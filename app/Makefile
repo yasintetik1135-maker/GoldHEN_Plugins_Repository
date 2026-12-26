@@ -1,7 +1,7 @@
 .RECIPEPREFIX := >
 
 TITLE := TurboScale
-VERSION := 0.21
+VERSION := 0.22
 TITLE_ID := TURB00001
 CONTENT_ID := IV0000-TURB00001_00-TURBOSCALE000001
 
@@ -49,7 +49,11 @@ sce_sys/icon0.png:
 >mkdir -p sce_sys
 >python3 ../tools/make_icon.py $@
 
-pkg.gp4: eboot.bin sce_sys/param.sfo sce_sys/icon0.png
+sce_sys/about/right.sprx:
+>mkdir -p sce_sys/about
+>cp $(TOOLCHAIN)/samples/piglet/sce_sys/about/right.sprx $@
+
+pkg.gp4: eboot.bin sce_sys/param.sfo sce_sys/icon0.png sce_sys/about/right.sprx
 >$(TOOLCHAIN)/bin/linux/create-gp4 -out $@ --content-id=$(CONTENT_ID) --files "$^"
 
 $(CONTENT_ID).pkg: pkg.gp4
