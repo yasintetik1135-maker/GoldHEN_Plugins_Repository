@@ -34,6 +34,8 @@ jobs:
 
       - name: Build TurboScale PKG
         working-directory: app
+        env:
+          DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: '1'
         run: make
 
       - name: Upload PKG artifact
