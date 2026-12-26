@@ -46,23 +46,11 @@ sce_sys/icon0.png:
 >mkdir -p sce_sys
 >python3 ../tools/make_icon.py $@
 
-sce_module/libc.prx:
->mkdir -p sce_module
->cp $(TOOLCHAIN)/bin/data/modules/libc.prx $@
-
-sce_module/libSceFios2.prx:
->mkdir -p sce_module
->cp $(TOOLCHAIN)/bin/data/modules/libSceFios2.prx $@
-
-sce_sys/about/right.sprx:
->mkdir -p sce_sys/about
->RIGHT="$$(find "$(TOOLCHAIN)" -type f -name right.sprx -print -quit)" && test -n "$$RIGHT" && cp "$$RIGHT" "$@"
-
-pkg.gp4: eboot.bin sce_sys/param.sfo sce_sys/icon0.png sce_module/libc.prx sce_module/libSceFios2.prx sce_sys/about/right.sprx
+pkg.gp4: eboot.bin sce_sys/param.sfo sce_sys/icon0.png
 >$(TOOLCHAIN)/bin/linux/create-gp4 -out $@ --content-id=$(CONTENT_ID) --files "$^"
 
 $(CONTENT_ID).pkg: pkg.gp4
 >$(PKGTOOL) pkg_build $< .
 
 clean:
->rm -rf $(INTDIR) eboot.bin pkg.gp4 $(CONTENT_ID).pkg sce_sys/param.sfo sce_sys/icon0.png
+>rm -rf $(INTDIR) eboot.bin pkg.gp4 $(CONTENT_ID).pkg sce_sys/param.sfo sce_sys/icon0.png sce_module sce_sys/about
