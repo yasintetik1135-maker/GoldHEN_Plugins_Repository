@@ -18,7 +18,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang lld make curl tar libicu-dev
+          sudo apt-get install -y clang lld make curl tar libicu-dev cmake
 
       - name: Download OpenOrbis
         run: |
@@ -31,6 +31,22 @@ jobs:
           TOOL=$(find "$GITHUB_WORKSPACE/OpenOrbis" -name create-fself -type f | head -n 1)
           test -n "$TOOL"
           echo "OO_PS4_TOOLCHAIN=$(dirname "$(dirname "$(dirname "$TOOL")")")" >> "$GITHUB_ENV"
+
+      - name: Checkout SDL-PS4
+        uses: actions/checkout@v4
+        with:
+          repository: bucanero/SDL-PS4
+          ref: ps4
+          path: SDL-PS4
+
+      - name: Build PS4 SDL2
+        working-directory: SDL-PS4
+        run: |
+          mkdir orbis
+          cd orbis
+          cmake --toolchain ../cmake/openorbis.cmake ..
+          make -j2
+          cp libSDL2.a "$OO_PS4_TOOLCHAIN/lib/"
 
       - name: Install OpenSSL 1.1 for PkgTool
         run: |
